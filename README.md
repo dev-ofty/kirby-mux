@@ -114,6 +114,8 @@ return [
     'robinscholz.kirby-mux.videoQuality' => 'plus', // 'basic' | 'plus' | 'premium' | callable($file) => string
     'robinscholz.kirby-mux.maxResolutionTier' => '1080p', // '1080p' | '1440p' | '2160p'
     'robinscholz.kirby-mux.webhookSecret' => null, // optional, enables async processing
+    'robinscholz.kirby-mux.timeout' => 10, // seconds
+    'robinscholz.kirby-mux.connectTimeout' => 5, // seconds
 ];
 ```
 
@@ -139,6 +141,13 @@ Sets the maximum resolution tier Mux will encode, store, and stream for newly up
 **Default:** `null` (falls back to `MUX_WEBHOOK_SECRET` from `.env`)
 
 The signing secret of a Mux webhook. When set, uploads no longer block while Mux processes the video. See [Webhooks](#webhooks).
+
+#### timeout / connectTimeout
+
+**Type:** `Number`
+**Default:** `10` / `5`
+
+Seconds before a Mux API call (or the thumbnail download) is abandoned, and seconds to wait for a connection. Keeps a slow Mux API from stalling Panel or page requests. Invalid or non-positive values fall back to the defaults.
 
 #### envPath
 

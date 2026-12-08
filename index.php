@@ -42,6 +42,8 @@ Kirby::plugin('robinscholz/kirby-mux', [
         'videoQuality' => 'plus', // 'basic' | 'plus' | 'premium' | callable($file) => string
         'maxResolutionTier' => '1080p', // '1080p' | '1440p' | '2160p'
         'webhookSecret' => null, // Mux webhook signing secret; enables async processing (or MUX_WEBHOOK_SECRET in .env)
+        'timeout' => 10, // Seconds before a Mux API call or thumbnail download is abandoned
+        'connectTimeout' => 5, // Seconds to wait for a connection to the Mux API
     ],
     'routes' => [
         [
@@ -217,7 +219,10 @@ Kirby::plugin('robinscholz/kirby-mux', [
 
                 try {
                     $url = "https://image.mux.com/" . $playbackId . "/thumbnail.jpg";
-                    $imagedata = @file_get_contents($url);
+                    $context = stream_context_create([
+                        'http' => ['timeout' => KirbyMux\Auth::seconds('timeout', 10)],
+                    ]);
+                    $imagedata = @file_get_contents($url, false, $context);
 
                     if ($imagedata === false) {
                         return null;
