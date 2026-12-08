@@ -1,14 +1,18 @@
 {
   "name": "kirby-mux",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "scripts": {
-    "dev": "npx -y kirbyup src/index.js --watch",
-    "build": "npx -y kirbyup src/index.js"
+    "dev": "kirbyup src/index.js --watch",
+    "build": "kirbyup src/index.js"
   },
   "dependencies": {
     "hls.js": "^1.6.0"
   },
   "devDependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.0",
+    "kirbyup": "^4.0.0"
+  },
+  "overrides": {
+    "vite": "8.4.1"
   }
 }
