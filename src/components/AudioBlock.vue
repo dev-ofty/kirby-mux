@@ -19,7 +19,6 @@ export default {
   components: {
     AudioPlayer,
   },
-  inject: ["$api"],
   props: {
     content: {
       type: Object,
@@ -46,6 +45,9 @@ export default {
   watch: {
     "audio.link": {
       handler(link) {
+        // Drop the previous file's preview before loading the new one
+        this.mux = null;
+
         if (link && this.$api) {
           this.$api.get(link).then((file) => {
             // Guard against missing or invalid file data

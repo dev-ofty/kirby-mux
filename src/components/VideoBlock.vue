@@ -26,7 +26,6 @@ export default {
   components: {
     VideoPlayer,
   },
-  inject: ["$api"],
   props: {
     content: {
       type: Object,
@@ -86,6 +85,10 @@ export default {
   watch: {
     "video.link": {
       handler(link) {
+        // Drop the previous file's preview before loading the new one
+        this.mux = null;
+        this.fileData = null;
+
         if (link && this.$api) {
           this.$api.get(link).then((file) => {
             // Guard against missing or invalid file data

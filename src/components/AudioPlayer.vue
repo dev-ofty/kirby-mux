@@ -2,11 +2,7 @@
   <div class="audio-player">
     <transition name="fade">
       <div
-        v-if="
-          state.playback === 'idle' ||
-          state.playback === 'ended' ||
-          state.playback === 'paused'
-        "
+        v-if="showOverlay"
         class="overlay"
         @click="togglePlayback"
       >
@@ -14,7 +10,7 @@
     </transition>
     <audio
       controls
-      ref="audio"
+      ref="media"
       class="player-audio k-block-type-audio-element"
       :loop="false"
       :muted="state.muted"
@@ -28,82 +24,11 @@
 </template>
 
 <script>
-import Hls from "hls.js";
+import hlsMedia from "../mixins/hls-media.js";
 
 export default {
   name: "AudioPlayer",
-  props: {
-    src: {
-      type: String,
-      required: true,
-    }
-  },
-  data() {
-    return {
-      state: {
-        loaded: false,
-        playback: "idle",
-        muted: false,
-      },
-      hls: null,
-    };
-  },
-  mounted() {
-    this.load();
-  },
-  beforeUnmount() {
-    this.destroy();
-  },
-  methods: {
-    load() {
-      if (Hls.isSupported()) {
-        this.hls = new Hls();
-        this.hls.loadSource(this.src);
-        this.hls.attachMedia(this.$refs.audio);
-        this.hls.on(Hls.Events.MEDIA_ATTACHED, this.onLoad);
-      } else {
-        this.$refs.audio.src = this.src;
-        this.$refs.audio.load();
-        this.state.loaded = true;
-      }
-    },
-    destroy() {
-      if (this.hls) {
-        this.hls.detachMedia();
-        this.hls.destroy();
-      }
-    },
-    play() {
-      const playPromise = this.$refs.audio.play();
-      if (playPromise !== null) {
-        playPromise.catch(() => {
-          this.pause();
-        });
-      }
-    },
-    pause() {
-      this.$refs.audio.pause();
-    },
-    togglePlayback() {
-      if (this.state.playback === "playing") {
-        this.pause();
-      } else {
-        this.play();
-      }
-    },
-    onLoad() {
-      this.state.loaded = true;
-    },
-    onPlay() {
-      this.state.playback = "playing";
-    },
-    onPause() {
-      this.state.playback = "paused";
-    },
-    onEnded() {
-      this.state.playback = "ended";
-    },
-  },
+  mixins: [hlsMedia],
 };
 </script>
 

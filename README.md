@@ -2,7 +2,18 @@
 
 A [Kirby](https://getkirby.com) plugin to upload video and audio files to [Mux](https://mux.com).
 
-> **Fork Notice**: This is a fork of [robinscholz/kirby-mux](https://github.com/robinscholz/kirby-mux) with additional features and Vue 3 support.
+> **Fork Notice**: This is a fork of [robinscholz/kirby-mux](https://github.com/robinscholz/kirby-mux) with additional features.
+
+## Compatibility
+
+| Plugin | Kirby | Panel | Built with |
+| ------ | ----- | ----- | ---------- |
+| v1.x   | 5 (`>=5.0 <6.0`) | Vue 2.7 | kirbyup 3 |
+| v2.x (planned) | 6 | Vue 3 | kirbyup 4 |
+
+v1.x targets Kirby 5. Its Panel block previews are built as a classic script for the Vue 2.7 Panel. Kirby 6 support will ship as a separate v2.x release built with the Vue 3 kirbyup. Don't install v1.x on Kirby 6, or a Vue 3 build on Kirby 5: Kirby 5 merges every plugin's `index.js` into one script, so one incompatible bundle stops the block previews of **all** plugins from loading.
+
+> v1.4.0 shipped a Vue 3 build by mistake and breaks Kirby 5 Panels. Use v1.4.1 or later.
 
 ## Installation
 
@@ -188,7 +199,7 @@ This fork includes several enhancements over the original:
 1. **Audio Support**: Upload and stream audio files (MP3, etc.) in addition to videos
 2. **Video Dimension Analysis**: Automatically extracts and stores video dimensions and aspect ratios using getID3
 3. **MP4 Support**: Enables standard MP4 downloads alongside HLS streaming
-4. **Vue 3 Components**: All components updated to use Vue 3 Composition API with modern best practices
+4. **Panel Block Previews**: `mux-video` and `mux-audio` blocks preview the Mux stream (HLS via hls.js) right in the Panel
 5. **Improved Error Handling**: Better error handling and user feedback
 6. **Flexible Installation**: Automatic detection of different Kirby installation structures (standard, public folder, composer-managed)
 7. **Configurable `.env` Path**: Set a custom path for your environment file via plugin options
@@ -199,9 +210,13 @@ The plugin does not include any frontend facing code or snippets. In order to st
 
 ## Plugin Development
 
-[Kirbyup](https://github.com/johannschopplich/kirbyup) is used for the development and build setup.
+[kirbyup](https://github.com/johannschopplich/kirbyup) 3.x is used for the development and build setup. It is the Kirby 4/5 line: it compiles the components for the Vue 2.7 Panel and bundles Vue out. Don't upgrade it to kirbyup 4, which targets Kirby 6 (Vue 3).
 
-Kirbyup will be fetched remotely with your first `npm run` command, which may take a short amount of time.
+Install the dependencies first (Node.js 22+):
+
+```
+npm install
+```
 
 ### Development
 
@@ -222,7 +237,7 @@ Build final files with:
 npm run build
 ```
 
-This will automatically create a minified and optimized version of the `index.js` and `index.css`.
+This will automatically create a minified and optimized version of the `index.js` and `index.css`, then run `npm run check:bundle`. The check fails if `index.js` contains a top-level `import`/`export` or imports from `vue`, both signs of a Vue 3 / ES module build that would break Kirby 5 Panels. `index.js` and `index.css` are committed, so commit them after building.
 
 ## License
 

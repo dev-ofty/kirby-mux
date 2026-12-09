@@ -3,11 +3,7 @@
     <div class="video-wrapper">
       <transition name="fade">
         <div
-          v-if="
-            state.playback === 'idle' ||
-            state.playback === 'ended' ||
-            state.playback === 'paused'
-          "
+          v-if="showOverlay"
           class="overlay"
           @click="togglePlayback"
         >
@@ -25,7 +21,7 @@
         </div>
       </transition>
       <video
-        ref="video"
+        ref="media"
         class="player-video"
         :poster="posterUrl"
         :loop="false"
@@ -41,15 +37,12 @@
 </template>
 
 <script>
-import Hls from "hls.js";
+import hlsMedia from "../mixins/hls-media.js";
 
 export default {
   name: "VideoPlayer",
+  mixins: [hlsMedia],
   props: {
-    src: {
-      type: String,
-      required: true,
-    },
     thumb: {
       type: Object,
       default: () => ({}),
@@ -67,92 +60,28 @@ export default {
       default: null,
     },
   },
-  data() {
-    return {
-      state: {
-        loaded: false,
-        playback: "idle",
-        muted: false,
-      },
-      hls: null,
-    };
-  },
   computed: {
     posterUrl() {
       return this.thumb?.src || "";
     },
     containerStyle() {
-      // Try padding-bottom approach first for better browser support
-      if (this.width && this.height) {
-        const paddingBottom = (parseFloat(this.height) / parseFloat(this.width)) * 100;
+      const width = parseFloat(this.width);
+      const height = parseFloat(this.height);
+
+      // Padding-bottom keeps the box sized before the video loads (no layout shift)
+      if (width > 0 && height > 0) {
         return {
           position: "relative",
-          paddingBottom: `${paddingBottom}%`,
+          paddingBottom: `${(height / width) * 100}%`,
           height: 0,
         };
-      } else if (this.aspectRatio) {
-        // Use CSS aspect-ratio for modern browsers
+      }
+      if (this.aspectRatio) {
         return {
           aspectRatio: this.aspectRatio,
         };
       }
       return {};
-    },
-  },
-  mounted() {
-    this.load();
-  },
-  beforeUnmount() {
-    this.destroy();
-  },
-  methods: {
-    load() {
-      if (Hls.isSupported()) {
-        this.hls = new Hls();
-        this.hls.loadSource(this.src);
-        this.hls.attachMedia(this.$refs.video);
-        this.hls.on(Hls.Events.MEDIA_ATTACHED, this.onLoad);
-      } else {
-        this.$refs.video.src = this.src;
-        this.$refs.video.load();
-        this.state.loaded = true;
-      }
-    },
-    destroy() {
-      if (this.hls) {
-        this.hls.detachMedia();
-        this.hls.destroy();
-      }
-    },
-    play() {
-      const playPromise = this.$refs.video.play();
-      if (playPromise !== null) {
-        playPromise.catch(() => {
-          this.pause();
-        });
-      }
-    },
-    pause() {
-      this.$refs.video.pause();
-    },
-    togglePlayback() {
-      if (this.state.playback === "playing") {
-        this.pause();
-      } else {
-        this.play();
-      }
-    },
-    onLoad() {
-      this.state.loaded = true;
-    },
-    onPlay() {
-      this.state.playback = "playing";
-    },
-    onPause() {
-      this.state.playback = "paused";
-    },
-    onEnded() {
-      this.state.playback = "ended";
     },
   },
 };
